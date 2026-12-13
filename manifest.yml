@@ -110,6 +110,15 @@ modules:
         - not in
       function: resolveSubtasksOf
 
+  jira:globalPage:
+    - key: showcase-global-page
+      title: ScriptRunner-Lite Showcase
+      render: native
+      layout: basic
+      resource: admin-resource
+      resolver:
+        function: adminResolver
+
   jira:adminPage:
     - key: showcase-admin-page
       title: ScriptRunner-Lite Showcase

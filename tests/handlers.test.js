@@ -397,6 +397,7 @@ describe('manifest.yml structural integrity', () => {
       'stamp-closed-date',
       'daily-stale-check',
       'stale-issues-jql',
+      'showcase-global-page',
       'showcase-admin-page',
       'showcase-issue-meta-panel'
     ]) {
