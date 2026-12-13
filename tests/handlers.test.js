@@ -404,4 +404,24 @@ describe('manifest.yml structural integrity', () => {
       assert.ok(keyMatches.includes(requiredKey), `Missing required manifest key: ${requiredKey}`);
     }
   });
+
+  it('exports callable Forge handlers and resolvers from src/index.js', async () => {
+    const entry = await import('../src/index.js');
+    for (const fnName of [
+      'onIssueUpdated',
+      'onIssueCreated',
+      'onIssueCommented',
+      'onTransitionPostFunction',
+      'checkStaleIssues',
+      'resolveStaleIssues',
+      'resolveMetaIssues',
+      'resolveLinkedIssues',
+      'resolveSubtasksOf',
+      'adminResolver',
+      'issuePanelResolver',
+      'uimResolver'
+    ]) {
+      assert.equal(typeof entry[fnName], 'function', `Expected export ${fnName} to be a function`);
+    }
+  });
 });

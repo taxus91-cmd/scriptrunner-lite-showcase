@@ -1,5 +1,8 @@
 import api, { route } from '@forge/api';
-import Resolver from '@forge/resolver';
+import ResolverPkg from '@forge/resolver';
+
+// Handle CJS/ESM interop cleanly under Forge's bundler when package.json uses "type": "module"
+const Resolver = typeof ResolverPkg === 'function' ? ResolverPkg : ResolverPkg?.default;
 import { evaluateJiraExpression, runAdminPlaybook } from './console.js';
 import { previewStaleIssuesJql } from './jql.js';
 import { executeAutomationRule } from './listeners.js';
