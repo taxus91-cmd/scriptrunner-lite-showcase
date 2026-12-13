@@ -1,0 +1,175 @@
+modules:
+  trigger:
+    - key: high-priority-listener
+      function: onIssueUpdated
+      events:
+        - avi:jira:updated:issue
+    - key: issue-created-automation-listener
+      function: onIssueCreated
+      events:
+        - avi:jira:created:issue
+    - key: issue-commented-automation-listener
+      function: onIssueCommented
+      events:
+        - avi:jira:commented:issue
+
+  jira:uiModifications:
+    - key: bug-field-behaviour
+      title: Bug Field Rules & Dynamic Behaviours
+      resource: uim-resource
+      resolver:
+        function: uimResolver
+
+  jira:workflowValidator:
+    - key: require-resolution-note
+      name: Require resolution note
+      description: Ensures a meaningful description (at least 10 characters) exists
+        before transitioning.
+      expression: "issue.description != null && issue.description.plainText.length >= 10"
+      errorMessage: "A resolution note / description of at least 10 characters is
+        required before transitioning."
+    - key: require-showcase-meta-root-cause
+      name: Require Root Cause metadata
+      description: Blocks transition unless rootCauseSummary is recorded in
+        properties/showcase.meta.
+      expression: "issue.properties['showcase.meta'] != null &&
+        issue.properties['showcase.meta'].rootCauseSummary != null &&
+        issue.properties['showcase.meta'].rootCauseSummary.length >= 5"
+      errorMessage: "Please record a Root Cause Summary (at least 5 characters) in the
+        ScriptForge Issue Panel before closing."
+
+  jira:workflowCondition:
+    - key: require-assignee-condition
+      name: Require issue assignee
+      description: Only allows the workflow transition when the issue has an assignee.
+      expression: "issue.assignee != null"
+
+  jira:workflowPostFunction:
+    - key: stamp-closed-date
+      name: Stamp closed metadata
+      description: Asynchronously writes closedAt into properties/showcase.meta and
+        optionally triggers configured post-transition actions.
+      function: postTransitionHandler
+
+  scheduledTrigger:
+    - key: daily-stale-check
+      function: checkStaleIssues
+      interval: day
+
+  jira:jqlFunction:
+    - key: stale-issues-jql
+      name: showcaseStaleIssues
+      description: Returns In Progress issues that have not been updated in the
+        specified number of days (default 5, clamped 1..90).
+      arguments:
+        - name: days
+          required: true
+      types:
+        - issue
+      operators:
+        - in
+        - not in
+      function: resolveStaleIssues
+    - key: meta-issues-jql
+      name: issuesWithShowcaseMeta
+      description: Returns issues that have a specific showcase.meta field populated
+        (escalatedAt, closedAt, lastStalePingAt, rootCauseSummary).
+      arguments:
+        - name: field
+          required: true
+      types:
+        - issue
+      operators:
+        - in
+        - not in
+      function: resolveMetaIssues
+    - key: linked-issues-jql
+      name: linkedIssuesOfQuery
+      description: Enhanced Search function returning issues linked to any issue
+        matching the supplied JQL subquery.
+      arguments:
+        - name: subquery
+          required: true
+      types:
+        - issue
+      operators:
+        - in
+        - not in
+      function: resolveLinkedIssues
+    - key: subtasks-of-jql
+      name: subtasksOfQuery
+      description: Enhanced Search function returning subtasks whose parent issues
+        match the supplied JQL subquery.
+      arguments:
+        - name: subquery
+          required: true
+      types:
+        - issue
+      operators:
+        - in
+        - not in
+      function: resolveSubtasksOf
+
+  jira:adminPage:
+    - key: showcase-admin-page
+      title: ScriptRunner-Lite Showcase
+      render: native
+      resource: admin-resource
+      resolver:
+        function: adminResolver
+
+  jira:issuePanel:
+    - key: showcase-issue-meta-panel
+      title: ScriptForge Inspector
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      render: native
+      resource: issue-panel-resource
+      resolver:
+        function: issuePanelResolver
+
+  function:
+    - key: onIssueUpdated
+      handler: index.onIssueUpdated
+    - key: onIssueCreated
+      handler: index.onIssueCreated
+    - key: onIssueCommented
+      handler: index.onIssueCommented
+    - key: uimResolver
+      handler: index.uimResolver
+    - key: postTransitionHandler
+      handler: index.onTransitionPostFunction
+    - key: checkStaleIssues
+      handler: index.checkStaleIssues
+    - key: resolveStaleIssues
+      handler: index.resolveStaleIssues
+    - key: resolveMetaIssues
+      handler: index.resolveMetaIssues
+    - key: resolveLinkedIssues
+      handler: index.resolveLinkedIssues
+    - key: resolveSubtasksOf
+      handler: index.resolveSubtasksOf
+    - key: adminResolver
+      handler: index.adminResolver
+    - key: issuePanelResolver
+      handler: index.issuePanelResolver
+
+resources:
+  - key: uim-resource
+    path: static/uim/dist
+  - key: admin-resource
+    path: static/admin/index.jsx
+  - key: issue-panel-resource
+    path: static/issue-panel/index.jsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - manage:jira-configuration
+    - storage:app
+
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/69455bea-1adb-435d-9cbb-eb5b0eb373e9

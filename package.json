@@ -1,0 +1,26 @@
+{
+  "name": "scriptrunner-lite-showcase",
+  "version": "1.0.0",
+  "description": "Custom Atlassian Forge replacement for ScriptRunner for Jira Cloud — Script Listeners, Behaviours (UIM), Workflow Extensions, Automations, Scheduled Jobs, Enhanced Search (JQL), Script Console, and Secrets Vault.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:uim": "node scripts/build-uim.mjs",
+    "build": "npm run build:uim",
+    "lint": "forge lint",
+    "test": "node --test tests/*.test.js",
+    "preview": "node scripts/preview-server.mjs"
+  },
+  "dependencies": {
+    "@forge/api": "^6.1.0",
+    "@forge/bridge": "^5.4.0",
+    "@forge/jira-bridge": "^0.10.0",
+    "@forge/kvs": "^1.0.0",
+    "@forge/react": "^11.4.0",
+    "@forge/resolver": "^1.6.15",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

@@ -1,0 +1,1474 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ScriptRunner-Lite Showcase — Atlassian Forge Preview</title>
+    <style>
+      :root {
+        --ds-primary: #0C66E4;
+        --ds-primary-hover: #0055CC;
+        --ds-primary-soft: #E9F2FF;
+        --ds-text: #172B4D;
+        --ds-text-subtle: #44546F;
+        --ds-text-subtlest: #626F86;
+        --ds-surface: #FFFFFF;
+        --ds-surface-sunken: #F7F8F9;
+        --ds-border: #DCDFE4;
+        --ds-success-bg: #DCFFF1;
+        --ds-success-text: #216E4E;
+        --ds-danger-bg: #FFECEB;
+        --ds-danger-text: #AE2E24;
+        --ds-danger-border: #F87168;
+        --ds-warning-bg: #FFF7D6;
+        --ds-warning-text: #7F5F01;
+        --ds-info-bg: #E9F2FF;
+        --ds-info-text: #0055CC;
+        --ds-purple-bg: #F3F0FF;
+        --ds-purple-text: #5E4DB2;
+        --ds-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+        --ds-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: var(--ds-font);
+        color: var(--ds-text);
+        background: var(--ds-surface-sunken);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      /* Top Jira-like Shell Navigation */
+      .topbar {
+        background: var(--ds-surface);
+        border-bottom: 1px solid var(--ds-border);
+        height: 56px;
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 30;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 15px;
+        color: var(--ds-text);
+      }
+
+      .brand-mark {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        background: var(--ds-primary);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 13px;
+        letter-spacing: -0.02em;
+      }
+
+      .nav-tabs {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 100%;
+      }
+
+      .nav-tab {
+        border: none;
+        background: transparent;
+        color: var(--ds-text-subtle);
+        font-family: var(--ds-font);
+        font-size: 13.5px;
+        font-weight: 500;
+        padding: 0 14px;
+        height: 56px;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        transition: color 0.15s, border-color 0.15s, background 0.15s;
+        white-space: nowrap;
+      }
+
+      .nav-tab:hover {
+        color: var(--ds-primary);
+        background: #F1F2F4;
+      }
+
+      .nav-tab.active {
+        color: var(--ds-primary);
+        font-weight: 600;
+        border-bottom-color: var(--ds-primary);
+      }
+
+      .env-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--ds-surface-sunken);
+        border: 1px solid var(--ds-border);
+        font-size: 12px;
+        color: var(--ds-text-subtle);
+        font-weight: 500;
+      }
+
+      .dot-green {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22A06B;
+        display: inline-block;
+      }
+
+      .container {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .view { display: none; }
+      .view.active { display: block; }
+
+      /* Cards & Layout */
+      .card {
+        background: var(--ds-surface);
+        border: 1px solid var(--ds-border);
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 18px;
+      }
+
+      .card-sunken {
+        background: var(--ds-surface-sunken);
+        border: 1px solid var(--ds-border);
+        border-radius: 6px;
+        padding: 14px 16px;
+      }
+
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      h1 { margin: 0 0 4px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+      h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+      h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+      .subtitle { color: var(--ds-text-subtle); font-size: 13.5px; margin: 0; }
+
+      /* Buttons & Badges */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 4px;
+        border: 1px solid var(--ds-border);
+        background: var(--ds-surface);
+        color: var(--ds-text);
+        font-family: var(--ds-font);
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .btn:hover { background: #F1F2F4; }
+
+      .btn-primary {
+        background: var(--ds-primary);
+        border-color: var(--ds-primary);
+        color: #FFFFFF;
+      }
+
+      .btn-primary:hover { background: var(--ds-primary-hover); }
+
+      .btn-danger {
+        background: #C9372C;
+        border-color: #C9372C;
+        color: #FFFFFF;
+      }
+
+      .btn-sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
+
+      .lozenge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        white-space: nowrap;
+      }
+      .lozenge-success { background: var(--ds-success-bg); color: var(--ds-success-text); }
+      .lozenge-info { background: var(--ds-info-bg); color: var(--ds-info-text); }
+      .lozenge-danger { background: var(--ds-danger-bg); color: var(--ds-danger-text); }
+      .lozenge-warning { background: var(--ds-warning-bg); color: var(--ds-warning-text); }
+      .lozenge-purple { background: var(--ds-purple-bg); color: var(--ds-purple-text); }
+      .lozenge-neutral { background: #EBECF0; color: var(--ds-text-subtle); }
+
+      code, .mono {
+        font-family: var(--ds-mono);
+        font-size: 12.5px;
+      }
+
+      .inline-code {
+        background: #F1F2F4;
+        padding: 2px 6px;
+        border-radius: 4px;
+        border: 1px solid #E4E6EA;
+        color: var(--ds-text);
+      }
+
+      pre.code-block {
+        margin: 0;
+        background: #F7F8F9;
+        border: 1px solid var(--ds-border);
+        border-radius: 6px;
+        padding: 12px 14px;
+        font-family: var(--ds-mono);
+        font-size: 12px;
+        line-height: 1.5;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: #172B4D;
+      }
+
+      /* Form Inputs */
+      label.field-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ds-text-subtle);
+        margin-bottom: 5px;
+      }
+
+      input[type="text"], input[type="password"], select, textarea {
+        font-family: var(--ds-font);
+        font-size: 13.5px;
+        color: var(--ds-text);
+        background: var(--ds-surface);
+        border: 1.5px solid #8590A2;
+        border-radius: 4px;
+        padding: 7px 10px;
+        width: 100%;
+      }
+
+      input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: var(--ds-primary);
+        box-shadow: 0 0 0 2px rgba(12, 102, 228, 0.16);
+      }
+
+      /* Tables */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+
+      th {
+        text-align: left;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ds-text-subtle);
+        padding: 10px 12px;
+        border-bottom: 2px solid var(--ds-border);
+        background: #FAFBFC;
+      }
+
+      td {
+        padding: 11px 12px;
+        border-bottom: 1px solid var(--ds-border);
+        vertical-align: middle;
+      }
+
+      tr:last-child td { border-bottom: none; }
+
+      /* Action Bars & Grids */
+      .action-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .action-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 12px;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+
+      .stat-card {
+        background: var(--ds-surface);
+        border: 1px solid var(--ds-border);
+        border-radius: 8px;
+        padding: 14px 16px;
+      }
+
+      .stat-label { font-size: 12px; color: var(--ds-text-subtlest); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+      .stat-value { font-size: 24px; font-weight: 700; color: var(--ds-text); margin-top: 4px; }
+      .stat-meta { font-size: 12px; color: var(--ds-text-subtle); margin-top: 2px; }
+
+      /* Alerts */
+      .banner {
+        display: flex;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 6px;
+        margin-bottom: 16px;
+        border-left: 4px solid;
+      }
+      .banner-danger { background: var(--ds-danger-bg); border-left-color: #C9372C; color: #5D1F1A; }
+      .banner-success { background: var(--ds-success-bg); border-left-color: #1F845A; color: #164B35; }
+      .banner-info { background: var(--ds-info-bg); border-left-color: var(--ds-primary); color: #09326C; }
+      .banner-title { font-weight: 700; margin-bottom: 3px; font-size: 14px; }
+
+      /* Simulated Jira Modal (View 2: UIM Behaviours) */
+      .modal-backdrop-sim {
+        background: linear-gradient(180deg, #EBECF0 0%, #DFE1E6 100%);
+        border: 1px solid var(--ds-border);
+        border-radius: 10px;
+        padding: 28px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr);
+        gap: 22px;
+        align-items: start;
+      }
+
+      .jira-modal {
+        background: var(--ds-surface);
+        border-radius: 8px;
+        box-shadow: 0 10px 28px rgba(9, 30, 66, 0.18), 0 0 1px rgba(9, 30, 66, 0.31);
+        overflow: hidden;
+      }
+
+      .jira-modal-header {
+        padding: 18px 24px 14px;
+        border-bottom: 1px solid var(--ds-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .jira-modal-body {
+        padding: 20px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .jira-modal-footer {
+        padding: 14px 24px;
+        border-top: 1px solid var(--ds-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #FAFBFC;
+      }
+
+      .field-row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .uim-highlight {
+        background: #F5F9FF;
+        border: 1.5px solid #0C66E4;
+        border-radius: 6px;
+        padding: 14px;
+        transition: all 0.2s;
+      }
+
+      .required-star { color: #C9372C; font-weight: 700; margin-left: 2px; }
+
+      .helper-prompt {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 4px;
+        background: var(--ds-info-bg);
+        color: #09326C;
+        font-size: 12.5px;
+      }
+
+      /* Simulated Issue View (View 3: Validator + Meta Inspector) */
+      .issue-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(350px, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+
+      .breadcrumb {
+        font-size: 12.5px;
+        color: var(--ds-text-subtlest);
+        margin-bottom: 8px;
+      }
+
+      .meta-kv-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .meta-kv {
+        background: var(--ds-surface-sunken);
+        border: 1px solid var(--ds-border);
+        border-radius: 6px;
+        padding: 9px 11px;
+      }
+
+      .meta-kv-key { font-size: 11px; color: var(--ds-text-subtlest); font-family: var(--ds-mono); }
+      .meta-kv-val { font-size: 12.5px; font-weight: 600; margin-top: 3px; word-break: break-word; }
+
+      /* JQL Bar (View 4) */
+      .jql-bar {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        background: var(--ds-surface);
+        border: 1px solid var(--ds-border);
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 16px;
+      }
+
+      .jql-input-wrap {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #FAFBFC;
+        border: 1.5px solid #0C66E4;
+        border-radius: 4px;
+        padding: 6px 12px;
+      }
+
+      .jql-input-wrap input {
+        border: none;
+        background: transparent;
+        padding: 2px 0;
+        font-family: var(--ds-mono);
+        font-size: 13.5px;
+        box-shadow: none;
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .pill-btn {
+        border: 1px solid var(--ds-border);
+        background: var(--ds-surface);
+        color: var(--ds-text-subtle);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 12px;
+        font-family: var(--ds-mono);
+        cursor: pointer;
+      }
+
+      .pill-btn:hover, .pill-btn.active {
+        border-color: var(--ds-primary);
+        background: var(--ds-primary-soft);
+        color: var(--ds-primary);
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">SF</span>
+        <span>ScriptRunner-Lite Showcase</span>
+        <span class="lozenge lozenge-info">Forge Native</span>
+      </div>
+      <nav class="nav-tabs" aria-label="Showcase views">
+        <button class="nav-tab active" data-view="admin-overview">1. Admin Overview</button>
+        <button class="nav-tab" data-view="uim-bug-modal">2. Behaviours (UIM)</button>
+        <button class="nav-tab" data-view="validator-meta">3. Validator &amp; Meta Panel</button>
+        <button class="nav-tab" data-view="jql-stale">4. Enhanced Search (JQL)</button>
+        <button class="nav-tab" data-view="console-vault">5. Console, Automations &amp; Vault</button>
+      </nav>
+      <div class="env-pill">
+        <span class="dot-green"></span>
+        <span>forgeshowcase.atlassian.net</span>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- ========================================================= -->
+      <!-- VIEW 1: ADMIN CONTROL & STATUS PAGE                       -->
+      <!-- ========================================================= -->
+      <section id="view-admin-overview" class="view active">
+        <div class="page-header">
+          <div>
+            <h1>ScriptRunner-Lite Showcase — Admin Control &amp; Status</h1>
+            <p class="subtitle">
+              Single custom Atlassian Forge app reproducing ScriptRunner capabilities across shared
+              <code class="inline-code">properties/showcase.meta</code> and encrypted <code class="inline-code">@forge/kvs</code>.
+            </p>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span id="uim-status-badge" class="lozenge lozenge-success">UIM Context: Registered</span>
+            <span class="lozenge lozenge-purple">8 Active Modules</span>
+          </div>
+        </div>
+
+        <div id="admin-toast" class="banner banner-success" style="display:none;">
+          <div>
+            <div class="banner-title" id="admin-toast-title">Action completed</div>
+            <div id="admin-toast-text"></div>
+          </div>
+        </div>
+
+        <!-- Action bar: UIM Registration + Run stale check now -->
+        <div class="card">
+          <div class="action-bar">
+            <div class="action-group">
+              <div style="min-width:210px;">
+                <label class="field-label" for="admin-project-select">UIM Target Project</label>
+                <select id="admin-project-select">
+                  <option value="CORE" selected>CORE — Core Platform (Classic)</option>
+                  <option value="MIG">MIG — Cloud Migration (Classic)</option>
+                  <option value="OPS">OPS — IT &amp; Client Onboarding</option>
+                  <option value="KAN">KAN — My Software Team</option>
+                </select>
+              </div>
+              <div style="min-width:165px;">
+                <label class="field-label" for="admin-type-select">Issue Type Context</label>
+                <select id="admin-type-select">
+                  <option value="Bug" selected>Bug (10012)</option>
+                  <option value="Story">Story (10005)</option>
+                  <option value="Task">Task (10010)</option>
+                </select>
+              </div>
+              <button id="btn-register-uim" class="btn btn-primary">Register UIM Context</button>
+            </div>
+            <div class="action-group">
+              <button id="btn-run-stale" class="btn btn-primary" style="background:#1F845A;border-color:#1F845A;">
+                Run stale check now
+              </button>
+              <button id="btn-dry-stale" class="btn">Dry-Run Stale Check</button>
+            </div>
+          </div>
+          <div style="margin-top:12px; display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px; color:var(--ds-text-subtle);">
+            <span><strong>Active UIM ID:</strong> <code class="inline-code" id="uim-reg-id">uim-9f4c2a1b</code></span>
+            <span><strong>Registered Scope:</strong> <code class="inline-code" id="uim-reg-scope">CORE / Bug / GIC, IssueView, IssueTransition</code></span>
+            <span><strong>UIM Slot Budget:</strong> <code class="inline-code">1 of 5 simultaneous apps</code></span>
+          </div>
+        </div>
+
+        <!-- 6+ Module Inventory Table -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h2 style="margin:0;">Live Rule &amp; Forge Module Inventory</h2>
+            <span style="font-size:12.5px; color:var(--ds-text-subtlest);">Immutable keys locked prior to workflow binding</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>ScriptRunner Capability</th>
+                <th>Module Key</th>
+                <th>Forge Module</th>
+                <th>Trigger / Entrypoint</th>
+                <th>Last Run Status</th>
+              </tr>
+            </thead>
+            <tbody id="module-inventory-body">
+              <tr>
+                <td><strong>Script Listener</strong></td>
+                <td><code class="inline-code">high-priority-listener</code></td>
+                <td><span class="lozenge lozenge-info">trigger</span></td>
+                <td><code class="mono">avi:jira:updated:issue</code></td>
+                <td><span class="lozenge lozenge-success">SUCCESS</span> <span style="margin-left:6px;color:var(--ds-text-subtle);">Escalated CORE-142 (Highest) • 2m ago</span></td>
+              </tr>
+              <tr>
+                <td><strong>Behaviours</strong></td>
+                <td><code class="inline-code">bug-field-behaviour</code></td>
+                <td><span class="lozenge lozenge-info">jira:uiModifications</span></td>
+                <td><code class="mono">GIC / IssueView / Transition</code></td>
+                <td><span class="lozenge lozenge-success">REGISTERED</span> <span style="margin-left:6px;color:var(--ds-text-subtle);">2 active field rules (Bug, Story)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Workflow Validator</strong></td>
+                <td><code class="inline-code">require-resolution-note</code></td>
+                <td><span class="lozenge lozenge-info">jira:workflowValidator</span></td>
+                <td><code class="mono">Jira Expression (0ms cold start)</code></td>
+                <td><span class="lozenge lozenge-success">ACTIVE</span> <span style="margin-left:6px;color:var(--ds-text-subtle);">description.plainText.length &gt;= 10</span></td>
+              </tr>
+              <tr>
+                <td><strong>Workflow Post Function</strong></td>
+                <td><code class="inline-code">stamp-closed-date</code></td>
+                <td><span class="lozenge lozenge-info">jira:workflowPostFunction</span></td>
+                <td><code class="mono">postTransitionHandler (async)</code></td>
+                <td><span class="lozenge lozenge-success">SUCCESS</span> <span style="margin-left:6px;color:var(--ds-text-subtle);">Stamped closedAt on OPS-11 • 1h ago</span></td>
+              </tr>
+              <tr>
+                <td><strong>Scheduled Job</strong></td>
+                <td><code class="inline-code">daily-stale-check</code></td>
+                <td><span class="lozenge lozenge-info">scheduledTrigger</span></td>
+                <td><code class="mono">interval: day</code></td>
+                <td id="stale-last-run"><span class="lozenge lozenge-success">SUCCESS</span> <span style="margin-left:6px;color:var(--ds-text-subtle);">Checked 4, pinged 3, skipped 1 (24h cooldown)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Enhanced Search (JQL)</strong></td>
+                <td><code class="inline-code">stale-issues-jql</code></td>
+                <td><span class="lozenge lozenge-info">jira:jqlFunction</span></td>
+                <td><code class="mono">showcaseStaleIssues(days)</code></td>
+                <td><span class="lozenge lozenge-success">SUCCESS</span> <span style="margin-left:6px;color:var(--ds-text-subtle);">+ issuesWithShowcaseMeta, linkedIssuesOfQuery, subtasksOfQuery</span></td>
+              </tr>
+              <tr>
+                <td><strong>Automations &amp; Conditions</strong></td>
+                <td><code class="inline-code">require-assignee-condition</code></td>
+                <td><span class="lozenge lozenge-purple">condition + triggers</span></td>
+                <td><code class="mono">created / updated / commented</code></td>
+                <td><span class="lozenge lozenge-success">ACTIVE</span> <span style="margin-left:6px;color:var(--ds-text-subtle);">3 configurable automation rules in KVS</span></td>
+              </tr>
+              <tr>
+                <td><strong>Script Console &amp; Vault</strong></td>
+                <td><code class="inline-code">showcase-admin-page</code></td>
+                <td><span class="lozenge lozenge-purple">adminPage + @forge/kvs</span></td>
+                <td><code class="mono">expression/eval + kvs.setSecret</code></td>
+                <td><span class="lozenge lozenge-success">READY</span> <span style="margin-left:6px;color:var(--ds-text-subtle);">2 encrypted secrets • 4 saved playbooks</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Bottom two-column summary: Connected Thread + Audit Log -->
+        <div class="two-col">
+          <div class="card" style="margin-bottom:0;">
+            <h2>Connecting Thread: <code class="inline-code">properties/showcase.meta</code></h2>
+            <p class="subtitle" style="margin-bottom:10px;">
+              Every module reads and writes the same structured issue property to stay idempotent and inspectable:
+            </p>
+            <pre class="code-block">{
+  "escalatedAt": "2026-12-13T14:22:10.000Z",
+  "closedAt": null,
+  "lastStalePingAt": "2026-12-12T09:00:00.000Z",
+  "rootCauseSummary": "Connection pool exhaustion during burst webhook retries"
+}</pre>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <h2>Recent Execution Audit Log</h2>
+            <div id="audit-log-list" style="display:flex; flex-direction:column; gap:9px; font-size:13px;">
+              <div class="card-sunken" style="padding:9px 12px; display:flex; justify-content:space-between; gap:10px;">
+                <span><span class="lozenge lozenge-info" style="margin-right:6px;">high-priority-listener</span><code class="inline-code">CORE-142</code> Escalated to Highest; stamped <code class="mono">escalatedAt</code></span>
+                <span style="color:var(--ds-text-subtlest); white-space:nowrap;">2m ago</span>
+              </div>
+              <div class="card-sunken" style="padding:9px 12px; display:flex; justify-content:space-between; gap:10px;">
+                <span><span class="lozenge lozenge-success" style="margin-right:6px;">daily-stale-check</span>Pinged 3 stale In Progress issues; skipped 1 within 24h cooldown</span>
+                <span style="color:var(--ds-text-subtlest); white-space:nowrap;">18m ago</span>
+              </div>
+              <div class="card-sunken" style="padding:9px 12px; display:flex; justify-content:space-between; gap:10px;">
+                <span><span class="lozenge lozenge-purple" style="margin-right:6px;">secrets-vault</span>Stored encrypted <code class="mono">SLACK_ESCALATION_HOOK</code> via <code class="mono">kvs.setSecret</code></span>
+                <span style="color:var(--ds-text-subtlest); white-space:nowrap;">1h ago</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: BEHAVIOURS — SIMULATED JIRA CREATE ISSUE MODAL    -->
+      <!-- ========================================================= -->
+      <section id="view-uim-bug-modal" class="view">
+        <div class="page-header">
+          <div>
+            <h1>Behaviours (<code class="inline-code">jira:uiModifications</code>) — Create Issue Simulation</h1>
+            <p class="subtitle">
+              Live simulation of <code class="inline-code">bug-field-behaviour</code> running inside Jira&apos;s Global Issue Create (GIC) modal via <code class="inline-code">uiModificationsApi.onInit</code>.
+            </p>
+          </div>
+          <span class="lozenge lozenge-info">Context: CORE • GIC • 1/5 UIM Slots</span>
+        </div>
+
+        <div class="modal-backdrop-sim">
+          <div class="jira-modal">
+            <div class="jira-modal-header">
+              <div>
+                <h2 style="margin:0; font-size:18px;">Create Issue</h2>
+                <span style="font-size:12px; color:var(--ds-text-subtlest);">Required fields are marked with an asterisk <span class="required-star">*</span></span>
+              </div>
+              <span class="lozenge lozenge-info" id="uim-active-chip">Behaviour Active: Bug Rule</span>
+            </div>
+
+            <div class="jira-modal-body">
+              <div class="field-row-2">
+                <div>
+                  <label class="field-label" for="modal-project">Project <span class="required-star">*</span></label>
+                  <select id="modal-project">
+                    <option value="CORE" selected>Core Platform (CORE)</option>
+                    <option value="MIG">Cloud Migration (MIG)</option>
+                    <option value="OPS">IT &amp; Client Onboarding (OPS)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="modal-issuetype">Issue Type <span class="required-star">*</span></label>
+                  <select id="modal-issuetype">
+                    <option value="Bug" selected>Bug</option>
+                    <option value="Story">Story</option>
+                    <option value="Task">Task</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label" for="modal-summary">Summary <span class="required-star">*</span></label>
+                <input id="modal-summary" type="text" value="Webhook retry loop exhausts PostgreSQL pool under burst load" />
+              </div>
+
+              <div class="field-row-2">
+                <div>
+                  <label class="field-label" for="modal-priority">Priority</label>
+                  <select id="modal-priority">
+                    <option value="Highest">Highest (triggers high-priority-listener)</option>
+                    <option value="High" selected>High (triggers high-priority-listener)</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="modal-assignee">Assignee</label>
+                  <input id="modal-assignee" type="text" value="Federico Tassinari" />
+                </div>
+              </div>
+
+              <!-- Field controlled by jira:uiModifications -->
+              <div id="uim-description-wrapper" class="uim-highlight">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <label class="field-label" for="modal-description" style="margin:0; color:#09326C; font-size:13px;">
+                    <span id="uim-desc-label">Root Cause / Description</span>
+                    <span id="uim-desc-required" class="required-star">*</span>
+                  </label>
+                  <span id="uim-desc-badge" class="lozenge lozenge-danger">REQUIRED BY UIM</span>
+                </div>
+                <textarea id="modal-description" rows="4" placeholder="Enter reproduction steps, expected vs. actual behavior, and suspected root cause...">Steps to reproduce: trigger 50 concurrent webhook deliveries with 502 responses. Expected: exponential backoff with bounded queue. Actual: retry worker opens unbounded connections and stalls pool.</textarea>
+                <div id="uim-helper-box" class="helper-prompt">
+                  <span class="lozenge lozenge-info" style="flex-shrink:0;">bug-field-behaviour</span>
+                  <span id="uim-helper-text">Required for Bugs: summarize reproduction steps, expected vs. actual behavior, and suspected root cause.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="jira-modal-footer">
+              <span style="font-size:12px; color:var(--ds-text-subtlest);">
+                Mutation applied via <code class="inline-code">api.getFieldById('description').setRequired(true)</code>
+              </span>
+              <div style="display:flex; gap:8px;">
+                <button class="btn">Cancel</button>
+                <button class="btn btn-primary" id="btn-sim-create">Create Issue</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Side panel explaining active UIM context & rules -->
+          <div>
+            <div class="card">
+              <h2>Active UIM Execution Trace</h2>
+              <p class="subtitle" style="margin-bottom:12px;">
+                Switch <strong>Issue Type</strong> in the modal to verify how <code class="inline-code">bug-field-behaviour</code> mutates only matching types.
+              </p>
+              <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+                <div class="card-sunken">
+                  <div style="font-weight:600; margin-bottom:4px;">1. Context Resolved</div>
+                  <code class="mono" id="uim-trace-ctx">project=CORE • issueType=Bug • viewType=GIC</code>
+                </div>
+                <div class="card-sunken">
+                  <div style="font-weight:600; margin-bottom:4px;">2. Matched Behaviour Rule</div>
+                  <div id="uim-trace-rule">
+                    <span class="lozenge lozenge-success">MATCHED</span>
+                    <span style="margin-left:6px;">Require Root Cause / Description on Bugs</span>
+                  </div>
+                </div>
+                <div class="card-sunken">
+                  <div style="font-weight:600; margin-bottom:4px;">3. Platform Concurrency Guardrail</div>
+                  <div style="color:var(--ds-text-subtle);">
+                    Up to 5 <code class="mono">jira:uiModifications</code> apps can run simultaneously per <code class="mono">(project, issueType, viewType)</code> context in random async order.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Mutations Applied</h3>
+              <pre class="code-block" id="uim-trace-json">{
+  "fieldId": "description",
+  "setRequired": true,
+  "setVisible": true,
+  "setName": "Root Cause / Description",
+  "setDescription": "Required for Bugs: summarize reproduction steps, expected vs. actual behavior, and suspected root cause."
+}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: WORKFLOW VALIDATOR + SHOWCASE.META INSPECTOR      -->
+      <!-- ========================================================= -->
+      <section id="view-validator-meta" class="view">
+        <div class="page-header">
+          <div>
+            <h1>Workflow Validator &amp; <code class="inline-code">properties/showcase.meta</code> Inspector</h1>
+            <p class="subtitle">
+              Issue view demonstrating blocked transition from <code class="inline-code">require-resolution-note</code> alongside the live ScriptForge Inspector card.
+            </p>
+          </div>
+          <span class="lozenge lozenge-danger" id="val-top-badge">Transition Blocked</span>
+        </div>
+
+        <div class="issue-layout">
+          <!-- Left: Simulated Jira Issue Main Column -->
+          <div>
+            <!-- Blocked transition banner -->
+            <div id="validator-block-banner" class="banner banner-danger">
+              <div style="flex:1;">
+                <div class="banner-title">Transition to &ldquo;Done&rdquo; blocked by workflow validator (require-resolution-note)</div>
+                <div style="font-size:13.5px; margin-bottom:8px;">
+                  A resolution note / description of at least 10 characters is required before transitioning.
+                </div>
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:12.5px;">
+                  <span class="lozenge lozenge-danger">EXPRESSION = FALSE</span>
+                  <code class="inline-code">issue.description != null &amp;&amp; issue.description.plainText.length &gt;= 10</code>
+                  <span>Current length: <strong id="val-char-count">5</strong> / 10 chars</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="breadcrumb">Projects / Core Platform / <strong>CORE-142</strong></div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:16px;">
+                <h1 style="font-size:20px; margin:0;">Webhook retry loop exhausts PostgreSQL pool under burst load</h1>
+                <div style="display:flex; gap:8px;">
+                  <span class="lozenge lozenge-info" id="issue-status-lozenge">In Progress</span>
+                  <button class="btn btn-primary btn-sm" id="btn-attempt-done">Transition → Done</button>
+                </div>
+              </div>
+
+              <div style="margin-bottom:16px;">
+                <label class="field-label" for="issue-desc-edit">Description (edit to test live validator evaluation)</label>
+                <textarea id="issue-desc-edit" rows="3">WIP..</textarea>
+                <div style="font-size:12px; color:var(--ds-text-subtlest); margin-top:5px;">
+                  Tip: Enter at least 10 characters and click <strong>Transition → Done</strong> to pass <code class="mono">require-resolution-note</code> and trigger the async <code class="mono">stamp-closed-date</code> post function.
+                </div>
+              </div>
+
+              <div class="card-sunken">
+                <h3 style="margin-bottom:8px;">Activity &amp; Automated Comments</h3>
+                <div style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
+                  <div style="background:#fff; border:1px solid var(--ds-border); border-radius:5px; padding:10px 12px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                      <strong>ScriptRunner-Lite Showcase (Forge App)</strong>
+                      <span style="font-size:12px; color:var(--ds-text-subtlest);">2026-12-13 14:22 UTC</span>
+                    </div>
+                    <div>[ScriptForge Escalation] Priority escalated to Highest. Recorded <code class="inline-code">escalatedAt=2026-12-13T14:22:10.000Z</code> in <code class="inline-code">properties/showcase.meta</code>.</div>
+                  </div>
+                  <div style="background:#fff; border:1px solid var(--ds-border); border-radius:5px; padding:10px 12px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                      <strong>ScriptRunner-Lite Showcase (Forge App)</strong>
+                      <span style="font-size:12px; color:var(--ds-text-subtlest);">2026-12-12 09:00 UTC</span>
+                    </div>
+                    <div>[ScriptForge Stale Check] This issue has remained In Progress without updates for more than 5 days. Please share a brief status update or flag blockers.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: ScriptForge Issue Inspector Card -->
+          <div>
+            <div class="card" style="border-top: 3px solid var(--ds-primary);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h2 style="margin:0;">ScriptForge Inspector</h2>
+                <span class="lozenge lozenge-info">jira:issuePanel</span>
+              </div>
+
+              <div style="margin-bottom:14px; display:flex; flex-direction:column; gap:8px;">
+                <div class="card-sunken" style="display:flex; justify-content:space-between; align-items:center; padding:9px 12px;">
+                  <div>
+                    <div style="font-weight:600; font-size:13px;">require-resolution-note</div>
+                    <div style="font-size:12px; color:var(--ds-text-subtlest);">Workflow Validator</div>
+                  </div>
+                  <span id="panel-val-badge" class="lozenge lozenge-danger">BLOCKED</span>
+                </div>
+                <div class="card-sunken" style="display:flex; justify-content:space-between; align-items:center; padding:9px 12px;">
+                  <div>
+                    <div style="font-weight:600; font-size:13px;">require-assignee-condition</div>
+                    <div style="font-size:12px; color:var(--ds-text-subtlest);">Assigned: Federico Tassinari</div>
+                  </div>
+                  <span class="lozenge lozenge-success">PASS</span>
+                </div>
+              </div>
+
+              <h3 style="margin-bottom:8px;">Issue Property: <code class="inline-code">properties/showcase.meta</code></h3>
+              <div class="meta-kv-grid">
+                <div class="meta-kv">
+                  <div class="meta-kv-key">escalatedAt</div>
+                  <div class="meta-kv-val" id="kv-escalated">2026-12-13T14:22:10Z</div>
+                </div>
+                <div class="meta-kv">
+                  <div class="meta-kv-key">closedAt</div>
+                  <div class="meta-kv-val" id="kv-closed">null (open)</div>
+                </div>
+                <div class="meta-kv">
+                  <div class="meta-kv-key">lastStalePingAt</div>
+                  <div class="meta-kv-val" id="kv-stale">2026-12-12T09:00:00Z</div>
+                </div>
+                <div class="meta-kv">
+                  <div class="meta-kv-key">rootCauseSummary</div>
+                  <div class="meta-kv-val" id="kv-root">Pool exhaustion</div>
+                </div>
+              </div>
+
+              <pre class="code-block" id="inspector-meta-json">{
+  "escalatedAt": "2026-12-13T14:22:10.000Z",
+  "closedAt": null,
+  "lastStalePingAt": "2026-12-12T09:00:00.000Z",
+  "rootCauseSummary": "Pool exhaustion on retry burst"
+}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4: ENHANCED SEARCH — JQL STALE ISSUES                -->
+      <!-- ========================================================= -->
+      <section id="view-jql-stale" class="view">
+        <div class="page-header">
+          <div>
+            <h1>Enhanced Search — Jira Issue Navigator (<code class="inline-code">jira:jqlFunction</code>)</h1>
+            <p class="subtitle">
+              Custom JQL functions evaluated natively on Forge and translated into safe, bounded Jira issue ID fragments.
+            </p>
+          </div>
+          <span class="lozenge lozenge-success">Precomputation Ready • 142ms</span>
+        </div>
+
+        <div class="jql-bar">
+          <span class="lozenge lozenge-info">JQL</span>
+          <div class="jql-input-wrap">
+            <input id="jql-query-input" type="text" value='issue in showcaseStaleIssues("5")' aria-label="JQL query" />
+          </div>
+          <button id="btn-exec-jql" class="btn btn-primary">Search</button>
+        </div>
+
+        <div class="pill-row">
+          <button class="pill-btn active" data-jql='issue in showcaseStaleIssues("5")'>showcaseStaleIssues("5")</button>
+          <button class="pill-btn" data-jql='issue in showcaseStaleIssues("10")'>showcaseStaleIssues("10")</button>
+          <button class="pill-btn" data-jql='issue in issuesWithShowcaseMeta("escalatedAt")'>issuesWithShowcaseMeta("escalatedAt")</button>
+          <button class="pill-btn" data-jql='issue in linkedIssuesOfQuery("priority = Highest")'>linkedIssuesOfQuery("priority = Highest")</button>
+          <button class="pill-btn" data-jql='issue in subtasksOfQuery("project = OPS")'>subtasksOfQuery("project = OPS")</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Matched Stale Issues</div>
+            <div class="stat-value" id="jql-stat-matched">4</div>
+            <div class="stat-meta">Returned as <code class="mono" id="jql-resolved-frag">id in (10142, 10138, 10104, 10099)</code></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Escalated (High / Highest)</div>
+            <div class="stat-value" id="jql-stat-escalated">3</div>
+            <div class="stat-meta">Have <code class="mono">escalatedAt</code> stamped</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Recently Pinged (&lt;24h)</div>
+            <div class="stat-value" id="jql-stat-cooldown">1</div>
+            <div class="stat-meta">Protected by stale cooldown guard</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Threshold &amp; Clamp</div>
+            <div class="stat-value" id="jql-stat-days">5d</div>
+            <div class="stat-meta">Parsed safely, clamped to [1..90]</div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:0; overflow:hidden;">
+          <table style="table-layout:fixed; width:100%;">
+            <thead>
+              <tr>
+                <th style="width:95px;">Key</th>
+                <th style="width:72px;">Type</th>
+                <th style="width:28%;">Summary</th>
+                <th style="width:96px;">Priority</th>
+                <th style="width:112px;">Status</th>
+                <th style="width:86px;">Stale Age</th>
+                <th>properties/showcase.meta</th>
+              </tr>
+            </thead>
+            <tbody id="jql-results-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 5: SCRIPT CONSOLE, AUTOMATIONS & SECRETS VAULT       -->
+      <!-- ========================================================= -->
+      <section id="view-console-vault" class="view">
+        <div class="page-header">
+          <div>
+            <h1>Script Console, Automations &amp; Encrypted Secrets Vault</h1>
+            <p class="subtitle">
+              Full ScriptRunner parity: live Jira Expression evaluator, safe Admin Playbooks, KVS Automation Rules, and write-only encrypted secrets (<code class="inline-code">kvs.setSecret</code>).
+            </p>
+          </div>
+          <span class="lozenge lozenge-purple">Zero External Remote</span>
+        </div>
+
+        <div class="two-col">
+          <!-- Script Console -->
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <h2 style="margin:0;">Interactive Script Console</h2>
+              <span class="lozenge lozenge-info">/rest/api/3/expression/eval</span>
+            </div>
+            <div class="field-row-2" style="margin-bottom:10px;">
+              <div>
+                <label class="field-label" for="pv-console-mode">Engine</label>
+                <select id="pv-console-mode">
+                  <option value="expr">Jira Expression Evaluator</option>
+                  <option value="playbook">Admin Playbook (JSON DSL)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="pv-console-key">Context Issue Key</label>
+                <input id="pv-console-key" type="text" value="CORE-142" />
+              </div>
+            </div>
+            <label class="field-label" for="pv-console-editor">Script / Expression</label>
+            <textarea id="pv-console-editor" rows="4" style="font-family:var(--ds-mono); font-size:12.5px;">issue.description != null &amp;&amp; issue.description.plainText.length &gt;= 10</textarea>
+            <div style="margin:10px 0 12px; display:flex; gap:8px;">
+              <button id="btn-pv-run-console" class="btn btn-primary btn-sm">Execute</button>
+              <button id="btn-pv-load-playbook" class="btn btn-sm">Load Bulk Stale Playbook</button>
+            </div>
+            <pre class="code-block" id="pv-console-output">{
+  "ok": true,
+  "mode": "jira-expression",
+  "elapsedMs": 84,
+  "issueKey": "CORE-142",
+  "value": false
+}</pre>
+          </div>
+
+          <!-- Secrets Vault -->
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <h2 style="margin:0;">Encrypted Secrets Vault</h2>
+              <span class="lozenge lozenge-success">kvs.setSecret()</span>
+            </div>
+            <p class="subtitle" style="margin-bottom:12px;">
+              Secrets are encrypted at rest inside Atlassian Forge KVS and interpolated server-side via <code class="inline-code">{{vault.SECRET_NAME}}</code>. Plaintext is never returned to the browser.
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Secret Key</th>
+                  <th>Masked Preview</th>
+                  <th>Scope</th>
+                  <th>Last Used</th>
+                </tr>
+              </thead>
+              <tbody id="pv-vault-body">
+                <tr>
+                  <td><code class="inline-code">SLACK_ESCALATION_HOOK</code></td>
+                  <td><code class="mono">••••••••7f9A</code></td>
+                  <td><span class="lozenge lozenge-info">automations</span></td>
+                  <td>2m ago</td>
+                </tr>
+                <tr>
+                  <td><code class="inline-code">PAGERDUTY_ROUTING_KEY</code></td>
+                  <td><code class="mono">••••••••c31E</code></td>
+                  <td><span class="lozenge lozenge-purple">all</span></td>
+                  <td>1d ago</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // Tab switching + hash routing for deterministic screenshot capture
+      const tabs = document.querySelectorAll('.nav-tab');
+      const views = document.querySelectorAll('.view');
+
+      function activateView(viewId) {
+        tabs.forEach((t) => t.classList.toggle('active', t.dataset.view === viewId));
+        views.forEach((v) => v.classList.toggle('active', v.id === `view-${viewId}`));
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const id = tab.dataset.view;
+          window.location.hash = id;
+          activateView(id);
+        });
+      });
+
+      function syncFromHash() {
+        const hash = window.location.hash.replace(/^#/, '');
+        if (hash && document.getElementById(`view-${hash}`)) {
+          activateView(hash);
+        }
+      }
+      window.addEventListener('hashchange', syncFromHash);
+      syncFromHash();
+
+      // View 1: Admin Overview interactive controls
+      const toast = document.getElementById('admin-toast');
+      const toastTitle = document.getElementById('admin-toast-title');
+      const toastText = document.getElementById('admin-toast-text');
+
+      function showToast(title, text) {
+        toastTitle.textContent = title;
+        toastText.textContent = text;
+        toast.style.display = 'flex';
+      }
+
+      document.getElementById('btn-register-uim').addEventListener('click', () => {
+        const proj = document.getElementById('admin-project-select').value;
+        const type = document.getElementById('admin-type-select').value;
+        const id = 'uim-' + Math.random().toString(16).slice(2, 10);
+        document.getElementById('uim-reg-id').textContent = id;
+        document.getElementById('uim-reg-scope').textContent = `${proj} / ${type} / GIC, IssueView, IssueTransition`;
+        showToast('UIM Context Registered', `Registered jira:uiModifications ID ${id} for ${proj} / ${type}.`);
+      });
+
+      function runSimulatedStale(dryRun) {
+        const now = new Date().toISOString();
+        document.getElementById('stale-last-run').innerHTML =
+          `<span class="lozenge lozenge-success">SUCCESS</span> <span style="margin-left:6px;color:var(--ds-text-subtle);">Checked 4, ${dryRun ? 'would ping' : 'pinged'} 3, skipped 1 (just now)</span>`;
+        showToast(
+          dryRun ? 'Stale Check Dry-Run Complete' : 'Stale Check Executed',
+          `Queried status = "In Progress" AND updated <= -5d at ${now}. Matched 4 issues; 1 skipped within 24h cooldown.`
+        );
+      }
+
+      document.getElementById('btn-run-stale').addEventListener('click', () => runSimulatedStale(false));
+      document.getElementById('btn-dry-stale').addEventListener('click', () => runSimulatedStale(true));
+
+      // View 2: Behaviours (UIM) interactive Issue Type toggle
+      const modalType = document.getElementById('modal-issuetype');
+      const modalProject = document.getElementById('modal-project');
+      const descWrap = document.getElementById('uim-description-wrapper');
+      const descLabel = document.getElementById('uim-desc-label');
+      const descReq = document.getElementById('uim-desc-required');
+      const descBadge = document.getElementById('uim-desc-badge');
+      const helperBox = document.getElementById('uim-helper-box');
+      const helperText = document.getElementById('uim-helper-text');
+      const activeChip = document.getElementById('uim-active-chip');
+      const traceCtx = document.getElementById('uim-trace-ctx');
+      const traceRule = document.getElementById('uim-trace-rule');
+      const traceJson = document.getElementById('uim-trace-json');
+
+      function updateBehaviourPreview() {
+        const type = modalType.value;
+        const proj = modalProject.value;
+        traceCtx.textContent = `project=${proj} • issueType=${type} • viewType=GIC`;
+
+        if (type === 'Bug') {
+          descWrap.className = 'uim-highlight';
+          descLabel.textContent = 'Root Cause / Description';
+          descReq.style.display = 'inline';
+          descBadge.className = 'lozenge lozenge-danger';
+          descBadge.textContent = 'REQUIRED BY UIM';
+          helperBox.style.display = 'flex';
+          helperText.textContent =
+            'Required for Bugs: summarize reproduction steps, expected vs. actual behavior, and suspected root cause.';
+          activeChip.className = 'lozenge lozenge-info';
+          activeChip.textContent = 'Behaviour Active: Bug Rule';
+          traceRule.innerHTML = '<span class="lozenge lozenge-success">MATCHED</span> <span style="margin-left:6px;">Require Root Cause / Description on Bugs</span>';
+          traceJson.textContent = JSON.stringify(
+            {
+              fieldId: 'description',
+              setRequired: true,
+              setVisible: true,
+              setName: 'Root Cause / Description',
+              setDescription:
+                'Required for Bugs: summarize reproduction steps, expected vs. actual behavior, and suspected root cause.'
+            },
+            null,
+            2
+          );
+        } else {
+          descWrap.className = 'card-sunken';
+          descLabel.textContent = 'Description';
+          descReq.style.display = 'none';
+          descBadge.className = 'lozenge lozenge-neutral';
+          descBadge.textContent = 'DEFAULT JIRA BEHAVIOR';
+          helperBox.style.display = 'none';
+          activeChip.className = 'lozenge lozenge-neutral';
+          activeChip.textContent = `No Bug Override (${type})`;
+          traceRule.innerHTML = `<span class="lozenge lozenge-neutral">NO-OP</span> <span style="margin-left:6px;">Non-Bug issue type (${type}) left untouched</span>`;
+          traceJson.textContent = JSON.stringify({ fieldId: 'description', action: 'no-op', issueType: type }, null, 2);
+        }
+      }
+
+      modalType.addEventListener('change', updateBehaviourPreview);
+      modalProject.addEventListener('change', updateBehaviourPreview);
+
+      // View 3: Validator + Meta Inspector interactive test
+      const issueDescEdit = document.getElementById('issue-desc-edit');
+      const valCharCount = document.getElementById('val-char-count');
+      const valBanner = document.getElementById('validator-block-banner');
+      const valTopBadge = document.getElementById('val-top-badge');
+      const panelValBadge = document.getElementById('panel-val-badge');
+      const statusLozenge = document.getElementById('issue-status-lozenge');
+      const inspectorJson = document.getElementById('inspector-meta-json');
+
+      const metaState = {
+        escalatedAt: '2026-12-13T14:22:10.000Z',
+        closedAt: null,
+        lastStalePingAt: '2026-12-12T09:00:00.000Z',
+        rootCauseSummary: 'Pool exhaustion on retry burst'
+      };
+
+      function refreshValidatorUi() {
+        const len = issueDescEdit.value.trim().length;
+        valCharCount.textContent = String(len);
+        const passed = len >= 10;
+        if (passed) {
+          valBanner.className = 'banner banner-success';
+          valBanner.querySelector('.banner-title').textContent =
+            'Workflow validator passed (require-resolution-note)';
+          valTopBadge.className = 'lozenge lozenge-success';
+          valTopBadge.textContent = 'Ready to Transition';
+          panelValBadge.className = 'lozenge lozenge-success';
+          panelValBadge.textContent = 'PASS';
+        } else {
+          valBanner.className = 'banner banner-danger';
+          valBanner.querySelector('.banner-title').textContent =
+            'Transition to "Done" blocked by workflow validator (require-resolution-note)';
+          valTopBadge.className = 'lozenge lozenge-danger';
+          valTopBadge.textContent = 'Transition Blocked';
+          panelValBadge.className = 'lozenge lozenge-danger';
+          panelValBadge.textContent = 'BLOCKED';
+        }
+      }
+
+      issueDescEdit.addEventListener('input', refreshValidatorUi);
+      document.getElementById('btn-attempt-done').addEventListener('click', () => {
+        if (issueDescEdit.value.trim().length < 10) {
+          refreshValidatorUi();
+          return;
+        }
+        statusLozenge.textContent = 'Done';
+        statusLozenge.className = 'lozenge lozenge-success';
+        metaState.closedAt = new Date().toISOString();
+        document.getElementById('kv-closed').textContent = metaState.closedAt;
+        inspectorJson.textContent = JSON.stringify(metaState, null, 2);
+      });
+
+      // View 4: Enhanced Search JQL sample dataset
+      const SAMPLE_ISSUES = [
+        {
+          id: '10142',
+          key: 'CORE-142',
+          type: 'Bug',
+          summary: 'Webhook retry loop exhausts PostgreSQL pool under burst load',
+          priority: 'Highest',
+          status: 'In Progress',
+          staleDays: 8,
+          meta: {
+            escalatedAt: '2026-12-13T14:22:10Z',
+            closedAt: null,
+            lastStalePingAt: '2026-12-13T08:00:00Z',
+            rootCauseSummary: 'Pool exhaustion on retry burst'
+          }
+        },
+        {
+          id: '10138',
+          key: 'OPS-8',
+          type: 'Task',
+          summary: 'Rotate production CI/CD deploy keys and audit service tokens',
+          priority: 'Highest',
+          status: 'In Progress',
+          staleDays: 11,
+          meta: {
+            escalatedAt: '2026-12-09T11:15:00Z',
+            closedAt: null,
+            lastStalePingAt: '2026-12-10T09:00:00Z',
+            rootCauseSummary: null
+          }
+        },
+        {
+          id: '10104',
+          key: 'OPS-4',
+          type: 'Task',
+          summary: 'Conduct Northstar Logistics UAT sign-off and SSO verification',
+          priority: 'High',
+          status: 'In Progress',
+          staleDays: 7,
+          meta: {
+            escalatedAt: '2026-12-10T16:40:00Z',
+            closedAt: null,
+            lastStalePingAt: null,
+            rootCauseSummary: null
+          }
+        },
+        {
+          id: '10099',
+          key: 'MIG-19',
+          type: 'Story',
+          summary: 'Migrate legacy attachment buckets to encrypted Forge-aligned storage',
+          priority: 'Medium',
+          status: 'In Progress',
+          staleDays: 6,
+          meta: {
+            escalatedAt: null,
+            closedAt: null,
+            lastStalePingAt: '2026-12-08T09:00:00Z',
+            rootCauseSummary: null
+          }
+        }
+      ];
+
+      function renderJqlTable(queryStr) {
+        const tbody = document.getElementById('jql-results-body');
+        let list = SAMPLE_ISSUES;
+        let thresholdLabel = '5d';
+
+        const daysMatch = queryStr.match(/showcaseStaleIssues\(["']?(\d+)/i);
+        if (daysMatch) {
+          const d = Math.min(Math.max(parseInt(daysMatch[1], 10), 1), 90);
+          thresholdLabel = `${d}d`;
+          list = SAMPLE_ISSUES.filter((i) => i.staleDays >= d);
+        } else if (queryStr.includes('issuesWithShowcaseMeta')) {
+          thresholdLabel = 'meta';
+          list = SAMPLE_ISSUES.filter((i) => i.meta.escalatedAt);
+        } else if (queryStr.includes('subtasksOfQuery')) {
+          thresholdLabel = 'subtasks';
+          list = SAMPLE_ISSUES.filter((i) => i.key.startsWith('OPS-'));
+        }
+
+        document.getElementById('jql-stat-matched').textContent = String(list.length);
+        document.getElementById('jql-stat-escalated').textContent = String(list.filter((i) => i.meta.escalatedAt).length);
+        document.getElementById('jql-stat-cooldown').textContent = String(
+          list.filter((i) => i.meta.lastStalePingAt && i.meta.lastStalePingAt.startsWith('2026-12-13')).length
+        );
+        document.getElementById('jql-stat-days').textContent = thresholdLabel;
+        document.getElementById('jql-resolved-frag').textContent =
+          list.length ? `id in (${list.map((i) => i.id).join(', ')})` : 'id in (-1)';
+
+        tbody.innerHTML = list
+          .map(
+            (i) => `
+          <tr>
+            <td><span class="lozenge lozenge-info">${i.key}</span></td>
+            <td><span class="lozenge ${i.type === 'Bug' ? 'lozenge-danger' : 'lozenge-neutral'}">${i.type}</span></td>
+            <td><strong>${i.summary}</strong></td>
+            <td><span class="lozenge ${i.priority.startsWith('High') ? 'lozenge-danger' : 'lozenge-warning'}">${i.priority}</span></td>
+            <td><span class="lozenge lozenge-info">${i.status}</span></td>
+            <td><strong>${i.staleDays} days</strong></td>
+            <td><pre class="code-block" style="padding:6px 8px; font-size:11px; line-height:1.35;">${JSON.stringify(i.meta, null, 2)}</pre></td>
+          </tr>`
+          )
+          .join('');
+      }
+
+      const jqlInput = document.getElementById('jql-query-input');
+      document.getElementById('btn-exec-jql').addEventListener('click', () => renderJqlTable(jqlInput.value));
+      document.querySelectorAll('.pill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.pill-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          jqlInput.value = btn.dataset.jql;
+          renderJqlTable(btn.dataset.jql);
+        });
+      });
+      renderJqlTable(jqlInput.value);
+
+      // View 5: Console interactive preview
+      document.getElementById('btn-pv-load-playbook').addEventListener('click', () => {
+        document.getElementById('pv-console-mode').value = 'playbook';
+        document.getElementById('pv-console-editor').value = JSON.stringify(
+          {
+            action: 'bulk_add_label',
+            jql: 'status = "In Progress" AND updated <= -5d',
+            label: 'stale-review',
+            dryRun: true
+          },
+          null,
+          2
+        );
+      });
+
+      document.getElementById('btn-pv-run-console').addEventListener('click', () => {
+        const mode = document.getElementById('pv-console-mode').value;
+        const issueKey = document.getElementById('pv-console-key').value || 'CORE-142';
+        const out = document.getElementById('pv-console-output');
+        if (mode === 'playbook') {
+          out.textContent = JSON.stringify(
+            {
+              ok: true,
+              mode: 'playbook',
+              action: 'bulk_add_label',
+              dryRun: true,
+              elapsedMs: 118,
+              value: { affectedCount: 4, label: 'stale-review', issueKeys: ['CORE-142', 'OPS-8', 'OPS-4', 'MIG-19'] }
+            },
+            null,
+            2
+          );
+        } else {
+          out.textContent = JSON.stringify(
+            {
+              ok: true,
+              mode: 'jira-expression',
+              elapsedMs: 79,
+              issueKey,
+              value: true
+            },
+            null,
+            2
+          );
+        }
+      });
+    </script>
+  </body>
+</html>
